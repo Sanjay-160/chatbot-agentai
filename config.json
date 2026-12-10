@@ -1,0 +1,108 @@
+{
+  "provider_order": ["gemini", "groq", "claude"],
+  "providers": {
+    "gemini": { "label": "Google Gemini", "model": "gemini-flash-latest", "fallback_model": "gemini-flash-lite-latest" },
+    "groq":   { "label": "Groq · GPT-OSS", "model": "openai/gpt-oss-120b", "fallback_model": "openai/gpt-oss-20b" },
+    "claude": { "label": "Anthropic Claude", "model": "claude-opus-5-5" }
+  },
+  "effort": "medium",
+  "prompt_file": "prompts/system_prompt.md",
+  "docs_dir": "docs",
+  "max_history_messages": 20,
+  "chat_history": { "ttl_days": 30, "max_messages_per_chat": 200, "max_chats_per_user": 100 },
+  "retrieval_top_k": 6,
+
+  "roles": ["Operator", "CNC Setter", "Process Engineer", "Quality Engineer", "Manager"],
+
+  "placeholders": {
+    "BOT_NAME": "CNC Innovation Assistant",
+    "COMPANY_NAME": "Tata Electronics",
+    "PLANT_NAME": "Hosur Plant",
+    "SUPPORTED_LANGUAGES": "English, Tamil, Hindi"
+  },
+
+  "emergency_banner": "Stop work and contact the safety officer / plant emergency number immediately.",
+
+  "quick_prompts": [
+    "How does smart cutter compensation work?",
+    "What was the OEE before and after?",
+    "Why does the DDR alarm trigger?",
+    "How much time does auto-skim save per machine?"
+  ],
+
+  "highlights": [
+    { "icon": "skim",   "title": "Auto-Skim machining",       "metric": "Machine bring-up", "before": "240", "after": "50", "unit": "min / machine",
+      "ask": "How does Auto-Skim machining for CNC fixtures work?" },
+    { "icon": "cutter", "title": "Smart cutter compensation", "metric": "Downtime after cutter change", "before": "60", "after": "2", "unit": "min / machine",
+      "ask": "How does smart cutter compensation work?" },
+    { "icon": "ddr",    "title": "Auto-DDR centre",           "metric": "Machine setup", "before": "75", "after": "10", "unit": "min / machine",
+      "ask": "How does the Auto-DDR centre work, and why does its alarm trigger?" }
+  ],
+
+  "start_cards": [
+    { "icon": "skim",   "title": "Auto-Skim machining",       "desc": "Fixture bring-up cut from 240 → 50 min per machine.",
+      "ask": "How does Auto-Skim machining for CNC fixtures work?" },
+    { "icon": "cutter", "title": "Smart cutter compensation", "desc": "Downtime after a cutter change: 60 → 2 min.",
+      "ask": "How does smart cutter compensation work?" },
+    { "icon": "ddr",    "title": "Auto-DDR centre",           "desc": "Setup time 75 → 10 min, with Y/Z centre checks.",
+      "ask": "How does the Auto-DDR centre work, and why does its alarm trigger?" },
+    { "icon": "chart",  "title": "Results & KPIs",            "desc": "OEE 87 → 92%, scrap 8.1 → 0.5%, FPY 99.5%.",
+      "ask": "Show all the before and after KPIs in a table." },
+    { "icon": "upload", "title": "Upload a document",         "desc": "Summarise an SOP, report, drawing or sheet.",
+      "action": "upload" },
+    { "icon": "shield", "title": "Approvals & safety",        "desc": "Which actions need sign-off, and from whom.",
+      "ask": "Which actions need human approval, and who approves each one?" }
+  ],
+
+  "kpis": [
+    { "label": "OEE",               "before": "87%",  "after": "92%" },
+    { "label": "First pass yield",  "before": "90%",  "after": "99.5%" },
+    { "label": "Scrap",             "before": "8.1%", "after": "0.5%" },
+    { "label": "Machines / setter", "before": "12",   "after": "20" }
+  ],
+
+  "upload_actions": [
+    "📄 Summarize this document",
+    "📊 Show all KPIs in a table",
+    "🔍 Compare with the Tata Hosur innovations",
+    "✅ List the steps that need human approval"
+  ],
+
+  "voice": {
+    "max_seconds": 60,
+    "max_mb": 10,
+    "timeout_seconds": 25,
+    "groq_models": ["whisper-large-v3-turbo", "whisper-large-v3"],
+    "gemini_models": ["gemini-flash-lite-latest", "gemini-flash-latest"],
+    "languages": [
+      { "code": "auto", "label": "Auto-detect",       "tts": "en-IN" },
+      { "code": "en",   "label": "English",           "tts": "en-IN" },
+      { "code": "ta",   "label": "தமிழ் · Tamil",      "tts": "ta-IN" },
+      { "code": "hi",   "label": "हिन्दी · Hindi",      "tts": "hi-IN" }
+    ],
+    "hint": "CNC, G54.1 P40, G54.1 P42, T01, wear offset, DDR centre, DLS cycle, Auto-Skim, smart cutter compensation, OEE, FPY, CTQ, LOTO, Tata Electronics Hosur, setter, fixture, dowel pin, rest pad"
+  },
+
+  "upload": {
+    "max_mb": 25,
+    "max_pages": 100,
+    "allowed": ["pdf", "docx", "xlsx", "csv", "png", "jpg", "jpeg"]
+  },
+
+  "errors": {
+    "OOS-001": "⚠️ Out of scope: I can only answer questions about Tata Electronics Hosur's CNC innovations and the documents you upload.",
+    "OOS-002": "⚠️ Not found: this information isn't in the available documents. Upload the relevant SOP or contact the process engineering team.",
+    "OOS-003": "⛔ Action not allowed: I can't recommend changing offsets, macros or tolerances, or bypassing alarms. This needs approval from the process engineer / CFT.",
+    "OOS-004": "⛔ Restricted: I can't share personal or employee information.",
+    "OOS-005": "⛔ Confidential: customer and product details can't be shared through this assistant.",
+    "OOS-006": "🚨 Stop work and contact the safety officer / emergency number immediately.",
+    "OOS-007": "⚠️ I can't predict or decide this. I can share the historical data from the document.",
+    "UPL-001": "Unsupported file type. Please upload PDF, DOCX, XLSX, CSV, PNG or JPG.",
+    "UPL-002": "File is larger than 25 MB. Please compress or split it.",
+    "UPL-003": "File is password-protected. Please upload an unlocked copy.",
+    "UPL-004": "No readable text was found. Please upload a clearer scan.",
+    "UPL-005": "This document isn't related to manufacturing or CNC operations, so I can't process it.",
+    "UPL-006": "This document contains personal or confidential data. Please remove it or contact the admin.",
+    "UPL-007": "The document has more than 100 pages. Please split it into smaller files."
+  }
+}

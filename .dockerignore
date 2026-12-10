@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.venv
+.agents
+.codex
+.aws
+.pytest_cache
+**/__pycache__
+**/*.pyc
+data/
+backend/upload/

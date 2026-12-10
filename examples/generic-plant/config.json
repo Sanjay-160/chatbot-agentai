@@ -1,0 +1,31 @@
+{
+  "provider_order": ["gemini", "groq", "claude"],
+  "effort": "medium",
+  "prompt_file": "examples/generic-plant/system_prompt.md",
+  "docs_dir": "examples/generic-plant/docs",
+  "max_history_messages": 20,
+  "retrieval_top_k": 6,
+
+  "roles": ["Operator", "Maintenance Technician", "Quality Engineer", "Supervisor", "Plant Manager"],
+
+  "placeholders": {
+    "BOT_NAME": "PlantPal",
+    "COMPANY_NAME": "Example Manufacturing Co.",
+    "PLANT_NAME": "Plant 1",
+    "EMERGENCY_CONTACT": "the Plant Emergency Line (ext. 2222) or local emergency services",
+    "SAFETY_CONTACT": "the EHS / Safety Officer",
+    "QUALITY_CONTACT": "the Quality Engineering lead",
+    "MAINTENANCE_CONTACT": "the shift Maintenance Supervisor",
+    "CMMS_SYSTEM": "the CMMS",
+    "SUPPORTED_LANGUAGES": "English, Tamil, Hindi"
+  },
+
+  "emergency_banner": "If anyone is hurt or in danger: stop the machine only if it is safe, move to safety, and call the Plant Emergency Line (ext. 2222) now.",
+
+  "quick_prompts": [
+    "What is the LOTO procedure for the hydraulic press?",
+    "CNC-03 is showing alarm AL-204. What should I check?",
+    "We found burrs on part 4471-B. What do I do?",
+    "Explain OEE for my shift handover."
+  ]
+}

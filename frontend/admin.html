@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge-base approvals</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { height: auto; min-height: 100dvh; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; width: 100%; }
+    .login { display: flex; gap: 8px; margin: 12px 0; }
+    .login input { flex: 1; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .btn { font: inherit; padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; background: var(--brand); color: #fff; }
+    .btn.ok { background: #16a34a; }
+    .btn.no { background: var(--danger); }
+    .btn.light { background: #e8eef6; color: var(--brand); }
+    .item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+    .item h3 { margin: 0 0 4px; font-size: 1rem; }
+    .item .meta { color: var(--muted); font-size: .82rem; }
+    .item .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    pre.preview { white-space: pre-wrap; max-height: 360px; overflow: auto; background: #f8fafc; border: 1px solid var(--line); padding: 10px; border-radius: 8px; font-size: .82rem; }
+    #status { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">⚙</div><div><h1>Knowledge-base approvals</h1><p class="sub">Uploaded documents waiting to be added for everyone</p></div></div>
+    <a href="/" style="color:var(--primary);font-weight:600;text-decoration:none">← Back to chat</a>
+  </header>
+  <div class="wrap">
+    <form class="login" id="login">
+      <input id="token" type="password" placeholder="Admin token (ADMIN_TOKEN on the server)" autocomplete="current-password">
+      <button class="btn" type="submit">Load</button>
+    </form>
+    <p id="status"></p>
+    <div id="list"></div>
+  </div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+$("token").value = sessionStorage.getItem("adminToken") || "";
+
+async function api(path, method = "GET") {
+  const res = await fetch(path, { method, headers: { "X-Admin-Token": $("token").value } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || `Error ${res.status}`);
+  return body;
+}
+
+async function load() {
+  sessionStorage.setItem("adminToken", $("token").value);
+  $("status").textContent = "Loading…";
+  $("list").innerHTML = "";
+  try {
+    const items = await api("/api/admin/pending");
+    $("status").textContent = items.length ? `${items.length} document(s) waiting for approval` : "Nothing waiting for approval.";
+    for (const it of items) {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `<h3>📄 ${esc(it.file_name)}</h3>
+        <div class="meta">${esc(it.doc_type)} · ${esc(it.pages)} page(s) · submitted ${esc(it.submitted_at)} by ${esc(it.submitted_by_role)}
+          ${it.excluded_pages && it.excluded_pages.length ? " · personal-data pages removed: " + esc(it.excluded_pages.join(", ")) : ""}</div>
+        <ul>${(it.summary || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        <div class="row">
+          <button class="btn light" data-a="preview">Preview text</button>
+          <button class="btn ok" data-a="approve">Approve</button>
+          <button class="btn no" data-a="reject">Reject</button>
+        </div><pre class="preview" hidden></pre>`;
+      div.querySelector('[data-a="preview"]').onclick = async () => {
+        const pre = div.querySelector("pre");
+        if (pre.hidden) pre.textContent = (await api(`/api/admin/pending/${encodeURIComponent(it.id)}`)).text;
+        pre.hidden = !pre.hidden;
+      };
+      div.querySelector('[data-a="approve"]').onclick = async () => {
+        if (!confirm(`Add "${it.file_name}" to the shared knowledge base?`)) return;
+        await api(`/api/admin/approve/${encodeURIComponent(it.id)}`, "POST");
+        load();
+      };
+      div.querySelector('[data-a="reject"]').onclick = async () => {
+        if (!confirm(`Reject and delete "${it.file_name}"?`)) return;
+        await api(`/api/admin/reject/${encodeURIComponent(it.id)}`, "POST");
+        load();
+      };
+      $("list").appendChild(div);
+    }
+  } catch (e) {
+    $("status").textContent = "⚠ " + e.message;
+  }
+}
+$("login").onsubmit = (e) => { e.preventDefault(); load(); };
+if ($("token").value) load();
+</script>
+</body>
+</html>
