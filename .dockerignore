@@ -1,12 +1,26 @@
-.git
+# Secrets and local environments
 .env
 .env.*
 .venv
+.git
 .agents
 .codex
 .aws
+
+# Caches and build artefacts
 .pytest_cache
 **/__pycache__
 **/*.pyc
+
+# Runtime data and raw source documents (never ship them in the image)
 data/
 backend/upload/
+
+# Not needed at runtime
+tests/
+deploy/
+scripts/
+run.bat
+README.md
+requirements-dev.txt
+frontend/_*.html

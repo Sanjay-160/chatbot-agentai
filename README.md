@@ -96,6 +96,48 @@ all need the `X-User-Id` header. Tests: `.venv\Scripts\python -m pytest tests`.
   Server limits and models: `config.json` → `voice`.
 - The microphone only works on **https://** pages or `localhost` — tablets using `http://<pc-ip>:8000` need HTTPS.
 
+## Deploy to Cloud Run
+
+The `Dockerfile` builds a small, non-root image that starts `gunicorn -c gunicorn.conf.py backend.main:app` on `$PORT`.
+Replace `PROJECT_ID`, then run from the project folder (Cloud Shell or any machine with `gcloud`):
+
+```bash
+PROJECT_ID=your-project-id
+REGION=asia-south1
+IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/chatbot/app
+
+gcloud config set project $PROJECT_ID
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com secretmanager.googleapis.com
+
+# 1. Image repository, then build in the cloud (no local Docker needed)
+gcloud artifacts repositories create chatbot --repository-format=docker --location=$REGION
+gcloud builds submit --tag $IMAGE
+
+# 2. Secrets (values typed at the prompt, never stored in files)
+for S in GEMINI_API_KEY GROQ_API_KEY ADMIN_TOKEN; do
+  read -s -p "$S: " V; echo; printf '%s' "$V" | gcloud secrets create $S --data-file=- || \
+  printf '%s' "$V" | gcloud secrets versions add $S --data-file=-
+done
+PN=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
+for S in GEMINI_API_KEY GROQ_API_KEY ADMIN_TOKEN; do
+  gcloud secrets add-iam-policy-binding $S --member="serviceAccount:$PN-compute@developer.gserviceaccount.com" \
+    --role=roles/secretmanager.secretAccessor
+done
+
+# 3. Deploy
+gcloud run deploy chatbot-api --image $IMAGE --region $REGION --allow-unauthenticated \
+  --cpu 2 --memory 2Gi --concurrency 80 --timeout 300 --no-cpu-throttling --cpu-boost \
+  --min-instances 1 --max-instances 1 \
+  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest,GROQ_API_KEY=GROQ_API_KEY:latest,ADMIN_TOKEN=ADMIN_TOKEN:latest \
+  --startup-probe httpGet.path=/health --liveness-probe httpGet.path=/health
+```
+
+**Pilot limits (until the scaling work in `deploy/DEPLOYMENT_PROMPT.md` is done):** keep `--max-instances 1`.
+Uploaded documents, knowledge-base approvals and — without `REDIS_URL` — chat history live inside the instance,
+so a second instance would not see them, and a redeploy clears them. For durable history add Memorystore and pass
+`REDIS_URL` as a secret plus `--network default --subnet default --vpc-egress private-ranges-only`.
+Cloud Run serves HTTPS, so the 🎤 microphone works there.
+
 ## What it does
 
 | Feature | Behaviour |
