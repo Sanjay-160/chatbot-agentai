@@ -1,5 +1,5 @@
 {
-  "provider_order": ["gemini", "groq", "claude"],
+  "provider_order": ["groq", "gemini", "claude"],
   "providers": {
     "gemini": { "label": "Google Gemini", "model": "gemini-flash-latest", "fallback_model": "gemini-flash-lite-latest" },
     "groq":   { "label": "Groq · GPT-OSS", "model": "openai/gpt-oss-120b", "fallback_model": "openai/gpt-oss-20b" },

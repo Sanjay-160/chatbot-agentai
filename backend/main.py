@@ -315,6 +315,13 @@ async def chat(req: ChatRequest, uid: str = Depends(current_user)):
 
             oos = parse_error_reply(answer)
             stop = meta.get("stop_reason", "end_turn")
+            if not answer.strip() and not oos and stop != "refusal":
+                # The model finished without any text (seen with reasoning models): try the next one.
+                log.warning("Provider %s (%s) returned an empty answer", name, model)
+                if any(s[0] not in skip for s in steps[n + 1:]):
+                    continue
+                yield sse("error", {"message": "The assistant returned an empty answer. Please try again or rephrase your question."})
+                return
             if oos:
                 yield sse("oos", oos)
             elif stop == "refusal":

@@ -4,33 +4,94 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Knowledge-base approvals</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("mfg-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23236cb3'/%3E%3Cpath d='M16 6l8 3v7c0 5-8 9-8 9s-8-4-8-9V9z' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E">
   <style>
-    body { height: auto; min-height: 100dvh; }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; width: 100%; }
-    .login { display: flex; gap: 8px; margin: 12px 0; }
-    .login input { flex: 1; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
-    .btn { font: inherit; padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; background: var(--brand); color: #fff; }
-    .btn.ok { background: #16a34a; }
-    .btn.no { background: var(--danger); }
-    .btn.light { background: #e8eef6; color: var(--brand); }
-    .item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
-    .item h3 { margin: 0 0 4px; font-size: 1rem; }
-    .item .meta { color: var(--muted); font-size: .82rem; }
-    .item .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    pre.preview { white-space: pre-wrap; max-height: 360px; overflow: auto; background: #f8fafc; border: 1px solid var(--line); padding: 10px; border-radius: 8px; font-size: .82rem; }
-    #status { color: var(--muted); }
+    body { height: auto; min-height: 100dvh; background: var(--bg); }
+    .hero {
+      position: relative; overflow: hidden; color: #fff;
+      background: radial-gradient(700px 300px at 85% 120%, rgba(255, 255, 255, .22), transparent 60%), var(--grad);
+    }
+    .hero-inner { max-width: 960px; margin: 0 auto; padding: 18px 20px 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: end; }
+    .hero-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hero-bot { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
+    .hero-face { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: #fff; }
+    .hero-face svg { width: 19px; height: 19px; }
+    .hero h1 { margin: 18px 0 4px; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; }
+    .hero p { margin: 0 0 22px; opacity: .85; font-size: .92rem; }
+    .hero .back { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; text-decoration: none;
+      color: #fff; font-size: .84rem; font-weight: 600; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); }
+    .hero .back:hover { background: rgba(255, 255, 255, .24); }
+    .hero .back svg { width: 15px; height: 15px; }
+    .hero-badge { width: 84px; height: 84px; margin-bottom: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+      background: rgba(255, 255, 255, .18); box-shadow: 0 0 0 10px rgba(255, 255, 255, .08), 0 12px 30px -8px rgba(40, 0, 60, .5); }
+    .hero-badge svg { width: 40px; height: 40px; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 22px 20px 40px; width: 100%; }
+    .login {
+      display: flex; gap: 10px; padding: 14px; border-radius: var(--r-lg); margin-top: -2px;
+      background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+    }
+    .login label { display: flex; align-items: center; gap: 8px; flex: 1; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); }
+    .login label svg { width: 16px; height: 16px; color: var(--muted); }
+    .login label:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .login input { flex: 1; font: inherit; padding: 9px 0; border: none; outline: none; background: transparent; color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .84rem; font-weight: 600; padding: 8px 16px;
+      border-radius: 999px; border: 1px solid transparent; cursor: pointer; background: var(--accent); color: #fff; transition: background .15s, border-color .15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn svg { width: 15px; height: 15px; }
+    .btn.ok { background: var(--grad); } .btn.ok:hover { filter: brightness(1.07); }
+    .btn.no { background: var(--surface); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+    .btn.no:hover { background: var(--danger-soft); }
+    .btn.light { background: var(--surface); color: var(--ink-2); border-color: var(--line); }
+    .btn.light:hover { background: var(--surface-3); }
+
+    #status { display: flex; align-items: center; gap: 8px; margin: 22px 2px 6px; color: var(--muted); font-size: .9rem; font-weight: 500; }
+    #status:empty { display: none; }
+    .count { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; }
+
+    .item {
+      display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; background: var(--surface); border: 1px solid var(--line);
+      border-left: 4px solid var(--accent); border-radius: var(--r); padding: 16px 18px; margin: 12px 0; box-shadow: var(--shadow-sm);
+      animation: fadeUp .3s ease both;
+    }
+    .item .ficon { grid-row: span 3; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .item .ficon svg { width: 20px; height: 20px; }
+    .item h3 { margin: 0; font-size: .98rem; font-weight: 600; }
+    .item .meta { color: var(--muted); font-size: .8rem; }
+    .item ul { margin: 8px 0 0; padding-left: 1.2em; font-size: .88rem; color: var(--ink-2); }
+    .item .row { grid-column: 2; display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    pre.preview { grid-column: 1 / -1; white-space: pre-wrap; max-height: 360px; overflow: auto; margin: 12px 0 0; background: var(--surface-2); border: 1px solid var(--line); padding: 12px; border-radius: var(--r-sm); font-family: var(--font-mono); font-size: .76rem; }
+
+    .empty { text-align: center; padding: 30px 10px; color: var(--muted); }
+    .empty .m { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--grad); box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+    .empty .m svg { width: 34px; height: 34px; }
+    .empty strong { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 2px; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><div class="logo">⚙</div><div><h1>Knowledge-base approvals</h1><p class="sub">Uploaded documents waiting to be added for everyone</p></div></div>
-    <a href="/" style="color:var(--primary);font-weight:600;text-decoration:none">← Back to chat</a>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="hero-bot"><span class="hero-face" aria-hidden="true"><svg class="robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1.2" fill="currentColor"/><circle cx="9" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.3" fill="currentColor" stroke="none"/><path d="M2 13v3M22 13v3"/></svg></span>CNC Innovation Assistant</div>
+        <a href="/" class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to chat</a>
+      </div>
+      <div>
+        <h1>Knowledge-base approvals</h1>
+        <p>Review uploaded documents before they are shared with everyone.</p>
+      </div>
+      <div class="hero-badge" aria-hidden="true"><svg class="robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1.2" fill="currentColor"/><circle cx="9" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.3" fill="currentColor" stroke="none"/><path d="M2 13v3M22 13v3"/></svg></div>
+    </div>
   </header>
   <div class="wrap">
     <form class="login" id="login">
-      <input id="token" type="password" placeholder="Admin token (ADMIN_TOKEN on the server)" autocomplete="current-password">
-      <button class="btn" type="submit">Load</button>
+      <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input id="token" type="password" placeholder="Admin token (ADMIN_TOKEN on the server)" autocomplete="current-password"></label>
+      <button class="btn" type="submit">Load queue</button>
     </form>
     <p id="status"></p>
     <div id="list"></div>
@@ -54,14 +115,20 @@ async function load() {
   $("list").innerHTML = "";
   try {
     const items = await api("/api/admin/pending");
-    $("status").textContent = items.length ? `${items.length} document(s) waiting for approval` : "Nothing waiting for approval.";
+    if (items.length) {
+      $("status").innerHTML = `<span class="count">${items.length}</span> document(s) waiting for approval`;
+    } else {
+      $("status").textContent = "";
+      $("list").innerHTML = `<div class="empty"><div class="m"><svg class="robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1.2" fill="currentColor"/><circle cx="9" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.3" fill="currentColor" stroke="none"/><path d="M2 13v3M22 13v3"/></svg></div><strong>All caught up</strong>Nothing is waiting for approval.</div>`;
+    }
     for (const it of items) {
       const div = document.createElement("div");
       div.className = "item";
-      div.innerHTML = `<h3>📄 ${esc(it.file_name)}</h3>
+      div.innerHTML = `<div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+        <h3>${esc(it.file_name)}</h3>
         <div class="meta">${esc(it.doc_type)} · ${esc(it.pages)} page(s) · submitted ${esc(it.submitted_at)} by ${esc(it.submitted_by_role)}
           ${it.excluded_pages && it.excluded_pages.length ? " · personal-data pages removed: " + esc(it.excluded_pages.join(", ")) : ""}</div>
-        <ul>${(it.summary || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        <div><ul>${(it.summary || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>
         <div class="row">
           <button class="btn light" data-a="preview">Preview text</button>
           <button class="btn ok" data-a="approve">Approve</button>
@@ -85,7 +152,7 @@ async function load() {
       $("list").appendChild(div);
     }
   } catch (e) {
-    $("status").textContent = "⚠ " + e.message;
+    $("status").textContent = e.message;
   }
 }
 $("login").onsubmit = (e) => { e.preventDefault(); load(); };
